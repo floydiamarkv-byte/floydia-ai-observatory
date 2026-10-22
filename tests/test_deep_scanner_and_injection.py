@@ -70,9 +70,20 @@ def test_classify_response_error():
     assert cls_500 == STATUS_ERROR
 
 
-def test_get_candidate_scan_targets():
-    """Valida que el generador de candidatos retorne una lista poblada con metadatos válidos."""
-    targets = get_candidate_scan_targets()
+def test_get_candidate_scan_targets(monkeypatch):
+    """Valida que el generador de candidatos retorne una lista poblada con metadatos válidos.
+
+    Hermetico: los candidatos se derivan de las credenciales disponibles en el
+    entorno. Sin una clave inyectada la lista es vacia (y el test solo pasaba
+    en la maquina del desarrollador, fallando en CI).
+    """
+    import src.probers.deep_probe_scanner as scanner
+
+    monkeypatch.setattr(
+        scanner, "GOOGLE_ACCOUNTS",
+        [{"name": "TEST_GOOGLE_AISTUDIO", "key": "dummy-test-key"}],
+    )
+    targets = scanner.get_candidate_scan_targets()
     assert isinstance(targets, list)
     assert len(targets) > 0
     for t in targets:

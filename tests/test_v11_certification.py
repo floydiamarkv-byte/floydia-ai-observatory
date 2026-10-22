@@ -97,15 +97,24 @@ class TestV11Certification(unittest.TestCase):
         self.assertGreaterEqual(spread, 2.50, f"El spread real de Top-10 ({spread:.2f}) debe ser >= 2.50 pts")
 
     # --- M-1: Validación de Schema y Fallback en OpenRouter ---
-    def test_openrouter_schema_invalid_fallback(self):
+    def test_openrouter_schema_invalid_fallback(self, ):
         collector = OpenRouterCollector()
         invalid_json = {"not_data": "invalid"}
-        
-        # Test con payload corrupto -> debe conmutar a caché stale con warning
+
+        # Test con payload corrupto -> debe conmutar a caché stale con warning.
+        # Hermetico: la caché stale se crea en un tmp_path. En CI no existe la
+        # caché local del operador y el collector terminaba en "No Data".
+        import tempfile
+        from pathlib import Path as _P
+        tmpdir = tempfile.mkdtemp(prefix="obs-cache-")
+        cache_file = _P(tmpdir) / "openrouter_models.json"
+        cache_file.write_text(json.dumps({"ts": 0, "payload": {"data": []}}), encoding="utf-8")
+        collector.cache_file = cache_file
+
         with patch("src.collectors.openrouter_collector.requests.get") as mock_get:
             mock_get.return_value.status_code = 200
             mock_get.return_value.json.return_value = invalid_json
-            
+
             collector.collect()
             self.assertIn("«stale-cache ⚠»", collector.data_warning)
 
