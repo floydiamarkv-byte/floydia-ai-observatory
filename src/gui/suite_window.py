@@ -45,7 +45,7 @@ from src.analyst.frontier_exporter import export_daily_snapshot_for_frontier_ai
 from src.core.router import recommend_model
 from src.core.normalizer import format_display_name
 
-ICON_APP_PATH = "/home/tec/.local/share/icons/floydia_ai_suite.png"
+ICON_APP_PATH = os.path.expanduser("~/.local/share/icons/floydia_ai_suite.png")
 DASHBOARD_PORT = 8333
 
 

@@ -3,6 +3,63 @@ Configuración centralizada de FloydIA AI Rankings & Local API Observatory.
 Carga segura de variables de entorno y rutas canónicas sin exponer secretos.
 """
 from __future__ import annotations
+import os as _os
+import sys as _sys
+
+
+def _local_env_line(raw: str):
+    """Parser .env local (tolerante a comentarios inline y comillas).
+
+    Se usa como fallback cuando el workspace del operador no esta disponible
+    (por ejemplo, en un clon limpio del repo publico o en CI).
+    """
+    s = raw.strip()
+    if not s or s.startswith("#"):
+        return "", ""
+    if s.startswith("export "):
+        s = s[7:].lstrip()
+    if "=" not in s:
+        return "", ""
+    k, v = s.split("=", 1)
+    k = k.strip()
+    if not k or not (k[0].isalpha() or k[0] == "_"):
+        return "", ""
+    v = v.strip()
+    if v[:1] in ("'", '"'):
+        quote = v[0]
+        end = v.find(quote, 1)
+        return k, (v[1:end] if end != -1 else v[1:])
+    for i, ch in enumerate(v):
+        if ch == "#" and i > 0 and v[i - 1] in " \t":
+            return k, v[:i].rstrip()
+    return k, v
+
+
+def _resolve_env_line():
+    """Devuelve el parser .env canonico del workspace, o el local si no existe.
+
+    El workspace se localiza con $FLOYDIA_WORKSPACE o mediante busqueda
+    ascendente (SCRIPTS/). Nunca se hardcodea una ruta de usuario.
+    """
+    candidates = []
+    ws = _os.environ.get("FLOYDIA_WORKSPACE", "").strip()
+    if ws:
+        candidates.append(_os.path.join(ws, "SCRIPTS"))
+    cur = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    while cur and cur != _os.path.dirname(cur):
+        candidates.append(_os.path.join(cur, "SCRIPTS"))
+        cur = _os.path.dirname(cur)
+    for c in candidates:
+        if c and _os.path.isdir(c) and c not in _sys.path:
+            _sys.path.insert(0, c)
+    try:
+        from env_loader import env_line as _canon
+        return _canon
+    except Exception:
+        return _local_env_line
+
+
+_env_line = _resolve_env_line()
 
 import os
 import re
@@ -63,7 +120,7 @@ def load_env_file(filepath: Path) -> Dict[str, str]:
                 line = line.strip()
                 if not line or line.startswith("#") or "=" not in line:
                     continue
-                k, v = line.split("=", 1)
+                k, v = _env_line(line)
                 k = k.strip()
                 v = v.strip().strip("'\"")
                 env_vars[k] = v
@@ -75,8 +132,10 @@ def load_env_file(filepath: Path) -> Dict[str, str]:
 
 
 # ÚNICA fuente canónica de secretos (Fix V-04)
+# Rutas portables: nunca una ruta absoluta de un usuario concreto.
 SECRETS_PATHS = [
-    Path("/home/tec/.secrets/antigravity.env"),
+    Path(_os.path.expanduser("~/.secrets/antigravity.env")),
+    BASE_DIR / ".env",
 ]
 
 for p in SECRETS_PATHS:

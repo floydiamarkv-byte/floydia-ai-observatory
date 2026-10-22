@@ -24,7 +24,25 @@ from config.settings import (
     FIREWORKS_API_BASE
 )
 
-WORKSPACE = Path("/home/tec/Dropbox/ANTIGRAVITY_PROJECTS")
+def _resolve_workspace() -> Path:
+    """Workspace del operador: $FLOYDIA_WORKSPACE o busqueda ascendente.
+
+    Nunca una ruta absoluta hardcodeada de un usuario concreto.
+    """
+    env_ws = os.environ.get("FLOYDIA_WORKSPACE", "").strip()
+    if env_ws:
+        return Path(env_ws)
+    cur = Path(__file__).resolve().parent.parent.parent
+    for _ in range(6):
+        if (cur / "SCRIPTS").is_dir() or (cur / ".env").exists():
+            return cur
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    return Path(__file__).resolve().parent.parent.parent
+
+
+WORKSPACE = _resolve_workspace()
 OPENCODE_CONFIG = Path(os.path.expanduser("~/.config/opencode/opencode.jsonc"))
 HERMES_CONFIG = Path(os.path.expanduser("~/.hermes/config.yaml"))
 HERMES_CACHE = Path(os.path.expanduser("~/.hermes/provider_models_cache.json"))

@@ -9,7 +9,7 @@ import sqlite3
 from pathlib import Path
 
 # Configurar path
-OBS_ROOT = Path("/home/tec/Dropbox/ANTIGRAVITY_PROJECTS/FLOYDIA/SUBTOOLS/AI_RANKINGS_OBSERVATORY")
+OBS_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(OBS_ROOT))
 
 from src.core.db import init_db

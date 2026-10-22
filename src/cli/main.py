@@ -7,7 +7,9 @@ escaneo profundo con preguntas cortas en 6 estados, inyección dinámica de moto
 import sys
 import json
 import argparse
+import os
 from datetime import datetime
+from pathlib import Path
 from typing import List
 
 from src.collectors.aggregator import run_all_collectors
@@ -34,7 +36,11 @@ def _ssot_blocked(feature: str) -> None:
     imprime advertencia y NO escribe (early-return)."""
     print(f"\n{C_YELLOW}{C_BOLD}⛔ [{feature}] DESACTIVADO por Arquitectura SSOT.{C_RESET}")
     print(f"   OpenCode = única fuente de verdad de modelos. Propagación:")
-    print(f"   👉 bash /home/tec/Dropbox/ANTIGRAVITY_PROJECTS/SCRIPTS/sync_models_all.sh")
+    sync_script = os.path.join(
+        os.environ.get("FLOYDIA_WORKSPACE", str(Path(__file__).resolve().parent.parent.parent)),
+        "SCRIPTS", "sync_models_all.sh",
+    )
+    print(f"   👉 bash {sync_script}")
     print(f"   (journal: memory-bank/journal/processed/2026-09-06_arquitectura-ssot-fin-bucle-opencode-dsh-antigravity.md)\n")
 from src.web.app import start_server
 

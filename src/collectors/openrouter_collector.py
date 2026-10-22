@@ -4,6 +4,7 @@ Extrae precios por token, longitud de contexto y metadatos de modelos.
 """
 
 import json
+import time
 try:
     import jsonschema
 except ImportError:

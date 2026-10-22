@@ -1,0 +1,39 @@
+name: CI — FloydIA AI Observatory
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install "pytest>=8.0"
+
+      - name: Compilación (py_compile)
+        run: python -m compileall -q src tests
+
+      - name: Tests (pytest)
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m pytest tests/ -v --tb=short

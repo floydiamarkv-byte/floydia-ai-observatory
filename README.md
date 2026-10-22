@@ -1,5 +1,11 @@
 # 🛰️ FloydIA AI Command & Observatory Suite (v9.0)
 
+[![CI](https://github.com/floydiamarkv-byte/floydia-ai-observatory/actions/workflows/ci.yml/badge.svg)](https://github.com/floydiamarkv-byte/floydia-ai-observatory/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![Tests](https://img.shields.io/badge/tests-65%20pytest-informational.svg)](tests/)
+[![Benchmarks](https://img.shields.io/badge/benchmarks-8%20fuentes-informational.svg)](#-visión-general)
+
 > **Firma**: FloydIA — *WEB & IA AUTOMATION*  
 > **Slogan**: *«Construimos la inteligencia. Desde la infraestructura.»*  
 > **Cierre**: *«Desde la infraestructura, todo.»*  
@@ -97,9 +103,24 @@ FLOYDIA/SUBTOOLS/AI_RANKINGS_OBSERVATORY/
 ---
 
 ## 🛡️ Seguridad y Anti-Fuga de Credenciales
-- La herramienta busca automáticamente tus claves en `/home/tec/.secrets/antigravity.env` o `.env` sin necesidad de exponerlas.
+- La herramienta busca automáticamente tus claves en `~/.secrets/antigravity.env` o `.env` (o en `$FLOYDIA_SECRETS_FILE`) sin necesidad de exponerlas.
 - **PROHIBIDO el hardcodeo**: Las credenciales jamás se escriben en los snapshots de base de datos, logs o archivos generados.
 - Las comprobaciones activas realizan llamadas de metadata y un handshake de 1 token de respuesta para garantizar cero impacto en saldos o cuotas.
+
+## 🧪 Ejecución de Tests
+
+```bash
+pip install -r requirements.txt
+python3 -m pytest tests/ -v
+```
+
+CI ejecuta la suite completa (65 tests) en la matriz Python 3.10 → 3.13.
+
+---
+
+## 📄 Licencia
+
+Distribuido bajo la Licencia **MIT**. Consulta el archivo [`LICENSE`](LICENSE) para más detalles.
 
 ---
 *Desarrollado para el ecosistema FloydIA.*  

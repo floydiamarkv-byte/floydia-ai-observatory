@@ -52,3 +52,7 @@ Thumbs.db
 # Cachés y backups locales
 cache/
 *.bak*
+
+# Informes diarios generados (artefactos locales, no versionar)
+reports/daily/
+reports/frontier_export/

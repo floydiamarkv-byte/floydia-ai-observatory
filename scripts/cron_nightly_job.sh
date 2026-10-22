@@ -4,9 +4,9 @@
 # ==============================================================================
 set -uo pipefail
 
-OBSERVATORY_DIR="/home/tec/Dropbox/ANTIGRAVITY_PROJECTS/FLOYDIA/SUBTOOLS/AI_RANKINGS_OBSERVATORY"
+OBSERVATORY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG_FILE="$OBSERVATORY_DIR/reports/cron.log"
-ENV_FILE="/home/tec/.secrets/antigravity.env"
+ENV_FILE="${FLOYDIA_SECRETS_FILE:-$HOME/.secrets/antigravity.env}"
 
 mkdir -p "$OBSERVATORY_DIR/reports"
 
