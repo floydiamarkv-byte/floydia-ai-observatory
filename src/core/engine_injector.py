@@ -472,7 +472,7 @@ def sync_to_hp45() -> Tuple[str, str]:
             env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": os.environ.get("HOME", "/home/tec")}
         )
         if res.returncode == 0:
-            return ("✅ Sincronización resiliente completada exitosamente hacia HP45 (192.168.1.200).", "SUCCESS")
+            return ("✅ Sincronización resiliente completada exitosamente hacia HP45 (192.168.1.205).", "SUCCESS")
         return (f"⚠️ Rsync finalizado con advertencias: {res.stdout.strip()[:150]}", "WARN")
     except subprocess.TimeoutExpired:
         return ("⚠️ Timeout conectando a HP45 (nodo portátil apagado o fuera de red).", "WARN")

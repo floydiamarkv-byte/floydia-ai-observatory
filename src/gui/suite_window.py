@@ -344,7 +344,7 @@ class SuiteWorker(QThread):
         if self.tasks.get("sync_hp45"):
             current += 1
             self.signals.progress.emit(int(current / total_steps * 100))
-            self._ts_log("📡 [6/7] Sincronizando Clúster hacia HP45 (192.168.1.200)...", "INFO")
+            self._ts_log("📡 [6/7] Sincronizando Clúster hacia HP45 (192.168.1.205)...", "INFO")
             try:
                 msg, lvl = sync_to_hp45()
                 self._ts_log(f"  {msg}", lvl)
@@ -484,7 +484,7 @@ class InjectionWorker(QThread):
             for m, lvl in logs:
                 self._ts_log(f"  {m}", lvl)
             
-            self._ts_log("📡 Sincronizando configuraciones a HP45 (192.168.1.200)...", "INFO")
+            self._ts_log("📡 Sincronizando configuraciones a HP45 (192.168.1.205)...", "INFO")
             hp45_msg, hp45_lvl = sync_to_hp45()
             self._ts_log(f"  ↳ HP45: {hp45_msg}", hp45_lvl)
             
@@ -663,7 +663,7 @@ class FloydIASuiteWindow(QMainWindow):
         self.chk_inject.setChecked(True)
         grid.addWidget(self.chk_inject, 2, 0)
 
-        self.chk_sync = QCheckBox("📡 6. Sincronizar Clúster HP15 ➔ HP45 (192.168.1.200)")
+        self.chk_sync = QCheckBox("📡 6. Sincronizar Clúster HP15 ➔ HP45 (192.168.1.205)")
         self.chk_sync.setChecked(True)
         grid.addWidget(self.chk_sync, 2, 1)
 

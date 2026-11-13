@@ -75,7 +75,7 @@ Devuelve tu análisis en un único bloque Markdown bien estructurado, que conten
    - `~/.hermes/config.yaml` (Hermes Agent + saneamiento y purga de caché de proveedores)
    - `~/.dsh/settings.yaml` (DeepSeek Harness)
    - `~/.config/floydia/floydia-engines.env` (Exportación de variables de entorno)
-4. **Sincronización Multi-Nodo**: Sincroniza configuraciones y catálogos hacia el nodo secundario del homelab HP45 (`tec@192.168.1.200`) vía Rsync.
+4. **Sincronización Multi-Nodo**: Sincroniza configuraciones y catálogos hacia el nodo secundario del homelab HP45 (`tec@192.168.1.205`) vía Rsync.
 5. **Generador de Entregables**: Genera diariamente informes ejecutivos en Markdown y HTML con el tema visual FloydIA V6, y snapshots estructurados para IAs Frontier (`SNAPSHOT_FOR_FRONTIER_AI.md`).
 6. **Interfaces de Usuario**: Dashboard web interactivo Flask en puerto `:8333` y GUI nativa PyQt6 con selección modular por checkmarks.
 
@@ -121,7 +121,7 @@ A continuación se presentan los resultados concretos extraídos de la ejecució
 - **APIs Verificadas y Activas (200 OK)**: 422 endpoints.
 - **Total de Modelos en el Ranking Multidimensional**: 450 modelos.
 - **Métricas de Benchmarks Recolectadas**: 725 evaluaciones de 9 fuentes.
-- **Motores Sincronizados**: OpenCode (`opencode.jsonc`), Hermes (`config.yaml`), DSH (`settings.yaml`), HP45 (`tec@192.168.1.200`).
+- **Motores Sincronizados**: OpenCode (`opencode.jsonc`), Hermes (`config.yaml`), DSH (`settings.yaml`), HP45 (`tec@192.168.1.205`).
 
 ## 3.2 Extracto del Informe Diario Generado (`reports/daily/2026-08-28_informe_ia_floydia.md`)
 ```markdown
@@ -4863,7 +4863,7 @@ def sync_to_hp45() -> Tuple[str, str]:
             env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": os.environ.get("HOME", "/home/tec")}
         )
         if res.returncode == 0:
-            return ("✅ Sincronización exitosa hacia HP45 (tec@192.168.1.200).", "SUCCESS")
+            return ("✅ Sincronización exitosa hacia HP45 (tec@192.168.1.205).", "SUCCESS")
         return (f"⚠️ Rsync finalizado: {res.stdout.strip()[:100]}", "WARN")
     except subprocess.TimeoutExpired:
         return ("⚠️ Timeout conectando a HP45 (nodo portátil apagado o suspendido).", "WARN")
@@ -10658,7 +10658,7 @@ class FloydIASuiteWindow(QMainWindow):
         self.chk_inject.setChecked(True)
         grid.addWidget(self.chk_inject, 1, 1)
 
-        self.chk_sync = QCheckBox("📡 5. Sincronizar Clúster HP15 ➔ HP45 (Rsync tec@192.168.1.200)")
+        self.chk_sync = QCheckBox("📡 5. Sincronizar Clúster HP15 ➔ HP45 (Rsync tec@192.168.1.205)")
         self.chk_sync.setChecked(True)
         grid.addWidget(self.chk_sync, 2, 0)
 
@@ -10949,7 +10949,7 @@ def interactive_menu():
     print(f"  {C_CYAN}[1]{C_RESET} 🔄 Actualizar Rankings Globales en Vivo (LMSYS, OpenRouter, HF Leaderboard)")
     print(f"  {C_CYAN}[2]{C_RESET} ⚡ Probar y Validar APIs de mi PC (Google C1..C6, DeepSeek, Mistral, Groq, NIM)")
     print(f"  {C_CYAN}[3]{C_RESET} ⚙️  Reescribir e Inyectar Motores (OpenCode + Hermes + DeepSeek Harness)")
-    print(f"  {C_CYAN}[4]{C_RESET} 📡 Sincronizar Clúster hacia HP45 (Rsync tec@192.168.1.200)")
+    print(f"  {C_CYAN}[4]{C_RESET} 📡 Sincronizar Clúster hacia HP45 (Rsync tec@192.168.1.205)")
     print(f"  {C_CYAN}[5]{C_RESET} 📄 Generar Informes Diarios con Analista IA (.md, .html y Frontier Snapshot)")
     print(f"  {C_CYAN}[6]{C_RESET} 🌐 Iniciar Dashboard Web de FloydIA (http://localhost:8333)")
     print(f"  {C_CYAN}[7]{C_RESET} 🚀 EJECUCIÓN COMPLETA (Rankings + Sonda + Motores + Sync + Informes)")

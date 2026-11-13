@@ -39,7 +39,7 @@ Total Archivos Incluidos: 41
    - **OpenCode Desktop & CLI** (`~/.config/opencode/opencode.jsonc`)
    - **Hermes Desktop & CLI** (`~/.hermes/config.yaml` + saneamiento y purga de caché)
    - **DeepSeek Harness** (`~/.dsh/settings.yaml`)
-5. **📡 Sincronización Multi-Nodo Clúster**: Sincroniza configuraciones y catálogos hacia el nodo secundario HP45 (`tec@192.168.1.200`) vía Rsync.
+5. **📡 Sincronización Multi-Nodo Clúster**: Sincroniza configuraciones y catálogos hacia el nodo secundario HP45 (`tec@192.168.1.205`) vía Rsync.
 6. **🤖 Asesor IA Grounded**: Consultor en lenguaje natural impulsado por DeepSeek V3 y Gemini 3.6/3.7 con failover automático y grounding estricto en la telemetría local.
 7. **⚔️ Comparador Cara a Cara (VS)**: Duelo multidimensional de modelos (*Gemini 2.5 Pro vs Claude 3.7 Sonnet*, *DeepSeek R1 vs o3-mini*, etc.) con veredicto ejecutivo y generador de snippets (Python / cURL).
 8. **🖥️ GUI Unificada PyQt6**: Panel de control nativo con checkmarks modulares, progreso visual y logs detallados con marcas de tiempo.
@@ -1656,7 +1656,7 @@ def interactive_menu():
     print(f"  {C_CYAN}[1]{C_RESET} 🔄 Actualizar Rankings Globales en Vivo (LMSYS, OpenRouter, HF Leaderboard)")
     print(f"  {C_CYAN}[2]{C_RESET} ⚡ Probar y Validar APIs de mi PC (Google C1..C6, DeepSeek, Mistral, Groq, NIM)")
     print(f"  {C_CYAN}[3]{C_RESET} ⚙️  Reescribir e Inyectar Motores (OpenCode + Hermes + DeepSeek Harness)")
-    print(f"  {C_CYAN}[4]{C_RESET} 📡 Sincronizar Clúster hacia HP45 (Rsync tec@192.168.1.200)")
+    print(f"  {C_CYAN}[4]{C_RESET} 📡 Sincronizar Clúster hacia HP45 (Rsync tec@192.168.1.205)")
     print(f"  {C_CYAN}[5]{C_RESET} 📄 Generar Informes Diarios con Analista IA (.md, .html y Frontier Snapshot)")
     print(f"  {C_CYAN}[6]{C_RESET} 🌐 Iniciar Dashboard Web de FloydIA (http://localhost:8333)")
     print(f"  {C_CYAN}[7]{C_RESET} 🚀 EJECUCIÓN COMPLETA (Rankings + Sonda + Motores + Sync + Informes)")
@@ -3506,7 +3506,7 @@ def sync_to_hp45() -> Tuple[str, str]:
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
         if res.returncode == 0:
-            return ("✅ Sincronización exitosa hacia HP45 (tec@192.168.1.200).", "SUCCESS")
+            return ("✅ Sincronización exitosa hacia HP45 (tec@192.168.1.205).", "SUCCESS")
         return (f"⚠️ Rsync finalizado: {res.stdout.strip()[:100]}", "WARN")
     except subprocess.TimeoutExpired:
         return ("⚠️ Timeout conectando a HP45 (nodo portátil apagado o suspendido).", "WARN")
@@ -4460,7 +4460,7 @@ class FloydIASuiteWindow(QMainWindow):
         self.chk_inject.setChecked(True)
         grid.addWidget(self.chk_inject, 1, 1)
 
-        self.chk_sync = QCheckBox("📡 5. Sincronizar Clúster HP15 ➔ HP45 (Rsync tec@192.168.1.200)")
+        self.chk_sync = QCheckBox("📡 5. Sincronizar Clúster HP15 ➔ HP45 (Rsync tec@192.168.1.205)")
         self.chk_sync.setChecked(True)
         grid.addWidget(self.chk_sync, 2, 0)
 

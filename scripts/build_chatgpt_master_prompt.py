@@ -185,7 +185,7 @@ Devuelve tu análisis en un único bloque Markdown bien estructurado, que conten
    - `~/.hermes/config.yaml` (Hermes Agent + saneamiento y purga de caché de proveedores)
    - `~/.dsh/settings.yaml` (DeepSeek Harness)
    - `~/.config/floydia/floydia-engines.env` (Exportación de variables de entorno)
-4. **Sincronización Multi-Nodo**: Sincroniza configuraciones y catálogos hacia el nodo secundario del homelab HP45 (`tec@192.168.1.200`) vía Rsync.
+4. **Sincronización Multi-Nodo**: Sincroniza configuraciones y catálogos hacia el nodo secundario del homelab HP45 (`tec@192.168.1.205`) vía Rsync.
 5. **Generador de Entregables**: Genera diariamente informes ejecutivos en Markdown y HTML con el tema visual FloydIA V6, y snapshots estructurados para IAs Frontier (`SNAPSHOT_FOR_FRONTIER_AI.md`).
 6. **Interfaces de Usuario**: Dashboard web interactivo Flask en puerto `:8333` y GUI nativa PyQt6 con selección modular por checkmarks.
 
@@ -233,7 +233,7 @@ A continuación se presentan los resultados concretos extraídos de la ejecució
 - **APIs Verificadas y Activas (200 OK)**: 422 endpoints.
 - **Total de Modelos en el Ranking Multidimensional**: 450 modelos.
 - **Métricas de Benchmarks Recolectadas**: 725 evaluaciones de 9 fuentes.
-- **Motores Sincronizados**: OpenCode (`opencode.jsonc`), Hermes (`config.yaml`), DSH (`settings.yaml`), HP45 (`tec@192.168.1.200`).
+- **Motores Sincronizados**: OpenCode (`opencode.jsonc`), Hermes (`config.yaml`), DSH (`settings.yaml`), HP45 (`tec@192.168.1.205`).
 
 ## 3.2 Extracto del Informe Diario Generado (`reports/daily/2026-08-28_informe_ia_floydia.md`)
 ```markdown

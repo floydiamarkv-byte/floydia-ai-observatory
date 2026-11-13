@@ -20,7 +20,7 @@ A continuación se te presenta la **descripción técnica completa, arquitectura
 1. Los rankings y benchmarks públicos mundiales de LLMs (LMSYS Arena, SWE-bench, Aider, Artificial Analysis, Hugging Face, LiveBench, Epoch AI, OpenRouter).
 2. Las APIs reales y activas en el homelab del usuario (Google AI Studio C1..C6, DeepSeek Direct, Groq LPU, Mistral AI, NVIDIA NIM, Z.AI, Alibaba DashScope, OpenRouter Fleet, Hermes Gateway).
 3. Las herramientas locales de desarrollo con agentes de código (*OpenCode Desktop/CLI, Hermes Agent, DeepSeek Harness*), las cuales requieren configuraciones sincronizadas y saneadas.
-4. Nodos secundarios en red local (sincronización Rsync hacia nodo HP45 `192.168.1.200`).
+4. Nodos secundarios en red local (sincronización Rsync hacia nodo HP45 `192.168.1.205`).
 
 ---
 

@@ -33,7 +33,7 @@
    - **OpenCode Desktop & CLI** (`~/.config/opencode/opencode.jsonc`)
    - **Hermes Desktop & CLI** (`~/.hermes/config.yaml` + saneamiento y purga de caché)
    - **DeepSeek Harness** (`~/.dsh/settings.yaml`)
-5. **📡 Sincronización Multi-Nodo Clúster**: Sincroniza configuraciones y catálogos hacia el nodo secundario HP45 (`tec@192.168.1.200`) vía Rsync.
+5. **📡 Sincronización Multi-Nodo Clúster**: Sincroniza configuraciones y catálogos hacia el nodo secundario HP45 (`tec@192.168.1.205`) vía Rsync.
 6. **🤖 Asesor IA Grounded**: Consultor en lenguaje natural impulsado por DeepSeek V3 y Gemini 3.6/3.7 con failover automático y grounding estricto en la telemetría local.
 7. **⚔️ Comparador Cara a Cara (VS)**: Duelo multidimensional de modelos (*Gemini 2.5 Pro vs Claude 3.7 Sonnet*, *DeepSeek R1 vs o3-mini*, etc.) con veredicto ejecutivo y generador de snippets (Python / cURL).
 8. **🖥️ GUI Unificada PyQt6**: Panel de control nativo con checkmarks modulares, progreso visual y logs detallados con marcas de tiempo.
