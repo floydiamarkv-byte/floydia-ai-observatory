@@ -50,6 +50,17 @@ class TestAtomicWrite(unittest.TestCase):
         # El archivo original debe permanecer intacto
         self.assertEqual(self.target_file.read_text(encoding="utf-8"), '{"v": 1}')
 
+    def test_atomic_write_aborts_when_backup_fails(self):
+        atomic_write(self.target_file, '{"v": 1}', validator=_validate_json)
+        original = self.target_file.read_text(encoding="utf-8")
+
+        from unittest.mock import patch
+        with patch("src.core.engine_injector.shutil.copy2", side_effect=OSError("disk full")):
+            with self.assertRaises(RuntimeError):
+                atomic_write(self.target_file, '{"v": 2}', validator=_validate_json)
+
+        self.assertEqual(self.target_file.read_text(encoding="utf-8"), original)
+
     def test_atomic_write_rejects_symlink(self):
         real_file = self.test_dir / "real.json"
         real_file.write_text('{"real": true}', encoding="utf-8")

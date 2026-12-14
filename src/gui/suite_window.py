@@ -38,7 +38,7 @@ from src.probers.deep_probe_scanner import (
 from src.core.scoring import calculate_multidimensional_rankings
 from src.core.db import get_latest_local_verified_models, get_all_models_count
 from src.analyst.ai_advisor import ask_observatory
-from src.core.engine_injector import apply_engine_configurations, sync_to_hp45
+from src.core.engine_injector import WRITE_GUARD_MESSAGE
 from src.reports.markdown_report import generate_daily_markdown_report
 from src.reports.html_report import generate_daily_html_report
 from src.analyst.frontier_exporter import export_daily_snapshot_for_frontier_ai
@@ -328,28 +328,17 @@ class SuiteWorker(QThread):
             except Exception as e:
                 self._ts_log(f"  ❌ Error en diagnóstico: {e}", "ERROR")
 
-        # 5. Reescribir e inyectar motores
+        # 5. Reescribir e inyectar motores — cerrado por gobernanza SSOT
         if self.tasks.get("inject_engines"):
             current += 1
             self.signals.progress.emit(int(current / total_steps * 100))
-            self._ts_log("⚡ [5/7] Reconfigurando OpenCode, Hermes y DeepSeek Harness...", "INFO")
-            try:
-                logs = apply_engine_configurations()
-                for msg, lvl in logs:
-                    self._ts_log(f"  {msg}", lvl)
-            except Exception as e:
-                self._ts_log(f"  ❌ Error inyectando motores: {e}", "ERROR")
+            self._ts_log(f"  {WRITE_GUARD_MESSAGE}", "WARN")
 
-        # 6. Sincronización HP45
+        # 6. Sincronización HP45 — cerrada por gobernanza SSOT
         if self.tasks.get("sync_hp45"):
             current += 1
             self.signals.progress.emit(int(current / total_steps * 100))
-            self._ts_log("📡 [6/7] Sincronizando Clúster hacia HP45 (192.168.1.205)...", "INFO")
-            try:
-                msg, lvl = sync_to_hp45()
-                self._ts_log(f"  {msg}", lvl)
-            except Exception as e:
-                self._ts_log(f"  ❌ Error sincronizando a HP45: {e}", "ERROR")
+            self._ts_log(f"  {WRITE_GUARD_MESSAGE}", "WARN")
 
         # 7. Generación de informes
         if self.tasks.get("generate_reports"):
@@ -478,19 +467,8 @@ class InjectionWorker(QThread):
         self.signals.log.emit(f"[{ts}] {msg}", lvl)
 
     def run(self):
-        self._ts_log(f"⚡ Inyectando {len(self.selected_models)} modelos en OpenCode, Hermes y DSH...", "INFO")
-        try:
-            logs = apply_engine_configurations(self.selected_models)
-            for m, lvl in logs:
-                self._ts_log(f"  {m}", lvl)
-            
-            self._ts_log("📡 Sincronizando configuraciones a HP45 (192.168.1.205)...", "INFO")
-            hp45_msg, hp45_lvl = sync_to_hp45()
-            self._ts_log(f"  ↳ HP45: {hp45_msg}", hp45_lvl)
-            
-            self.signals.finished.emit(logs, hp45_msg)
-        except Exception as e:
-            self._ts_log(f"❌ Error en inyección / sincronización: {e}", "ERROR")
+        self._ts_log(f"  {WRITE_GUARD_MESSAGE}", "WARN")
+        self.signals.finished.emit([], WRITE_GUARD_MESSAGE)
 class CheckTableWidgetItem(QTableWidgetItem):
     """Permite ordenar la columna de checkboxes por estado marcado/desmarcado."""
     def __lt__(self, other):
@@ -659,12 +637,16 @@ class FloydIASuiteWindow(QMainWindow):
         self.chk_ai.setChecked(False)
         grid.addWidget(self.chk_ai, 1, 1)
 
-        self.chk_inject = QCheckBox("⚡ 5. Inyectar Modelos OK a OpenCode, Hermes y DSH")
-        self.chk_inject.setChecked(True)
+        self.chk_inject = QCheckBox("⛔ 5. Inyección de motores bloqueada por SSOT")
+        self.chk_inject.setChecked(False)
+        self.chk_inject.setEnabled(False)
+        self.chk_inject.setToolTip("Usar SCRIPTS/agent_gear.py para cambiar motores.")
         grid.addWidget(self.chk_inject, 2, 0)
 
-        self.chk_sync = QCheckBox("📡 6. Sincronizar Clúster HP15 ➔ HP45 (192.168.1.205)")
-        self.chk_sync.setChecked(True)
+        self.chk_sync = QCheckBox("⛔ 6. Sincronización HP45 bloqueada por SSOT")
+        self.chk_sync.setChecked(False)
+        self.chk_sync.setEnabled(False)
+        self.chk_sync.setToolTip("Usar SCRIPTS/sync_models_all.sh para proyecciones autorizadas.")
         grid.addWidget(self.chk_sync, 2, 1)
 
         self.chk_reports = QCheckBox("📄 7. Generar Informes Diarios (Markdown & HTML)")
@@ -687,7 +669,7 @@ class FloydIASuiteWindow(QMainWindow):
         btn_none = QPushButton("Deseleccionar Todo")
         btn_none.setObjectName("SecondaryBtn")
         btn_none.clicked.connect(self._deselect_all)
-        btn_deep_only = QPushButton("🔬 Solo Escaneo + Inyección")
+        btn_deep_only = QPushButton("🔬 Solo Escaneo")
         btn_deep_only.setObjectName("SecondaryBtn")
         btn_deep_only.clicked.connect(self._select_deep_only)
         btn_clear_log = QPushButton("🧹 Limpiar Consola")
@@ -838,9 +820,10 @@ class FloydIASuiteWindow(QMainWindow):
         self.btn_run_deep.clicked.connect(self._run_deep_scan_direct)
         action_row.addWidget(self.btn_run_deep)
 
-        self.btn_inject_selected = QPushButton("⚡ INYECTAR SELECCIONADOS")
-        self.btn_inject_selected.setObjectName("PrimaryBtn")
-        self.btn_inject_selected.clicked.connect(self._inject_selected_models)
+        self.btn_inject_selected = QPushButton("⛔ INYECCIÓN BLOQUEADA (SSOT)")
+        self.btn_inject_selected.setObjectName("SecondaryBtn")
+        self.btn_inject_selected.setEnabled(False)
+        self.btn_inject_selected.setToolTip("Usar SCRIPTS/agent_gear.py para cambiar motores.")
         action_row.addWidget(self.btn_inject_selected)
 
         self.btn_cancel_tab2 = QPushButton("⏹️ Detener")
@@ -859,7 +842,7 @@ class FloydIASuiteWindow(QMainWindow):
         self.tab2_prog_bar.setVisible(False)
         progress_row.addWidget(self.tab2_prog_bar)
 
-        self.tab2_lbl_status = QLabel("🟢 Listo. Marca modelos con el checkbox y pulsa 'Probar Seleccionados' o 'Inyectar'.")
+        self.tab2_lbl_status = QLabel("🟢 Listo. Marca modelos y pulsa 'Probar Seleccionados'. La inyección está bloqueada por SSOT.")
         self.tab2_lbl_status.setStyleSheet("color: #94A3B8; font-size: 11px;")
         progress_row.addWidget(self.tab2_lbl_status)
         f_layout.addLayout(progress_row)
@@ -878,15 +861,17 @@ class FloydIASuiteWindow(QMainWindow):
             "Tier / Categoría",
             "Score FCI"
         ])
-        self.table_models.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        self.table_models.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        self.table_models.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
-        self.table_models.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
-        self.table_models.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
-        self.table_models.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
-        self.table_models.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeMode.ResizeToContents)
-        self.table_models.horizontalHeader().setSectionsClickable(True)
-        self.table_models.horizontalHeader().setSortIndicatorShown(True)
+        header = self.table_models.horizontalHeader()
+        assert header is not None
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(6, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionsClickable(True)
+        header.setSortIndicatorShown(True)
         self.table_models.setSortingEnabled(True)
         self.table_models.setAlternatingRowColors(True)
         layout.addWidget(self.table_models)
@@ -1177,6 +1162,8 @@ class FloydIASuiteWindow(QMainWindow):
             chk_item = self.table_models.item(row, 0)
             if chk_item and chk_item.checkState() == Qt.CheckState.Checked:
                 name_item = self.table_models.item(row, 1)
+                if name_item is None:
+                    continue
                 # Buscar objeto en cache
                 for m in self._all_models_cache:
                     if format_display_name(m) == name_item.text():
@@ -1295,26 +1282,16 @@ class FloydIASuiteWindow(QMainWindow):
         self._load_models_into_explorer()
 
     def _inject_selected_models(self):
-        selected = self._get_selected_table_models()
-        if not selected:
-            QMessageBox.warning(self, "Atención", "No has marcado ningún modelo con el checkbox. Selecciona al menos uno.")
-            return
-
-        self._set_tab2_busy(True)
-        self.tab2_lbl_status.setText(f"⚡ Inyectando {len(selected)} modelos y sincronizando clúster HP45...")
-        self._append_log(f"\n⚡ Iniciando inyección asíncrona de {len(selected)} modelos...", "INFO")
-
-        self._inject_worker = InjectionWorker(selected)
-        self._inject_worker.signals.log.connect(self._append_log)
-        self._inject_worker.signals.finished.connect(self._on_injection_finished)
-        self._inject_worker.start()
+        QMessageBox.warning(
+            self,
+            "Inyección bloqueada por SSOT",
+            WRITE_GUARD_MESSAGE,
+        )
 
     def _on_injection_finished(self, logs: list, hp45_msg: str):
         self._set_tab2_busy(False)
-        self.tab2_lbl_status.setText(f"✅ Inyección completada. {hp45_msg}")
-        msg_lines = "\n".join([f"• {m}" for m, _ in logs])
-        msg_lines += f"\n\n📡 Sincronización a HP45:\n• {hp45_msg}"
-        QMessageBox.information(self, "Motores Reconfigurados con Éxito", f"Se han inyectado los modelos seleccionados en OpenCode, Hermes y DSH:\n\n{msg_lines}")
+        self.tab2_lbl_status.setText("⛔ Inyección bloqueada por SSOT.")
+        QMessageBox.warning(self, "Inyección bloqueada por SSOT", WRITE_GUARD_MESSAGE)
 
     # ── TOKENROUTER ──────────────────────────────────────────────────────────
     def _run_token_router(self):
@@ -1351,7 +1328,7 @@ class FloydIASuiteWindow(QMainWindow):
 
     # ── HELPERS & PIPELINE ───────────────────────────────────────────────────
     def _select_all(self):
-        for chk in [self.chk_collect, self.chk_probe, self.chk_deep_scan, self.chk_ai, self.chk_inject, self.chk_sync, self.chk_reports]:
+        for chk in [self.chk_collect, self.chk_probe, self.chk_deep_scan, self.chk_ai, self.chk_reports]:
             chk.setChecked(True)
 
     def _deselect_all(self):
@@ -1361,8 +1338,6 @@ class FloydIASuiteWindow(QMainWindow):
     def _select_deep_only(self):
         self._deselect_all()
         self.chk_deep_scan.setChecked(True)
-        self.chk_inject.setChecked(True)
-        self.chk_sync.setChecked(True)
 
     def _clear_console(self):
         self.console.clear()
@@ -1419,12 +1394,13 @@ class FloydIASuiteWindow(QMainWindow):
         self.run_btn.setText("🚀 EJECUTAR PIPELINE SELECCIONADO")
         self._load_models_into_explorer()
 
-    def closeEvent(self, event):
+    def closeEvent(self, a0):
         for w in [self.worker, self._data_worker, self._scan_worker, self._inject_worker]:
             if w and w.isRunning():
                 w.requestInterruption()
                 w.wait(1500)
-        event.accept()
+        if a0 is not None:
+            a0.accept()
 
 
 def run_gui_suite():

@@ -832,7 +832,11 @@ async function runApplyConfigs() {
       }
       alert(msg);
     } else {
-      alert("Error aplicando configuraciones.");
+      let msg = "⛔ Configuraciones no aplicadas:\n";
+      for (const l of (data.logs || [])) {
+        msg += "• " + l[0] + "\n";
+      }
+      alert(msg || "Operación bloqueada por SSOT.");
     }
   } catch (e) {
     alert("Error de red: " + e);

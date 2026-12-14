@@ -271,20 +271,25 @@ class FloydIAWebServer(http.server.SimpleHTTPRequestHandler):
 
         elif path == "/api/action/apply-configs":
             logs = apply_engine_configurations()
-            self._send_json({"success": True, "logs": logs})
+            success = any(level == "SUCCESS" for _msg, level in logs)
+            self._send_json({"success": success, "logs": logs}, status=200 if success else 409)
             return
 
         elif path == "/api/action/sync-hp45":
             msg, lvl = sync_to_hp45()
-            self._send_json({"success": (lvl == "SUCCESS"), "message": msg, "level": lvl})
+            success = lvl == "SUCCESS"
+            self._send_json(
+                {"success": success, "message": msg, "level": lvl},
+                status=200 if success else 409,
+            )
             return
 
         self.send_response(404)
         self.end_headers()
 
-    def _send_json(self, data: Any):
+    def _send_json(self, data: Any, status: int = 200):
         payload = json.dumps(data).encode("utf-8")
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
@@ -1170,8 +1175,8 @@ class FloydIAWebServer(http.server.SimpleHTTPRequestHandler):
         <button class="btn btn-vs" onclick="openVsModal()">⚔️ Comparar Modelos (VS)</button>
         <button class="btn btn-free" onclick="setSortMode('free_score_desc')">🆓 Gratuitos Top Score</button>
         <button class="btn btn-primary" onclick="runProbe()">⚡ Probar APIs</button>
-        <button class="btn" style="border-color: #10D2AD; color: #10D2AD; font-weight: 700;" onclick="runApplyConfigs()">⚙️ Inyectar a Motores</button>
-        <button class="btn" style="border-color: #38BDF8; color: #38BDF8;" onclick="runSyncHp45()">📡 Sincronizar HP45</button>
+        <button class="btn" disabled title="Bloqueado por SSOT: usa SCRIPTS/agent_gear.py" style="border-color: #64748B; color: #64748B; opacity: .65; cursor: not-allowed;">⛔ Inyección bloqueada (SSOT)</button>
+        <button class="btn" disabled title="Bloqueado por SSOT: usa SCRIPTS/sync_models_all.sh" style="border-color: #64748B; color: #64748B; opacity: .65; cursor: not-allowed;">⛔ Sync HP45 bloqueada</button>
         <button class="btn" onclick="runCollect()">🔄 Actualizar Rankings</button>
         <a href="/download/report" class="btn">📥 Informe (.md)</a>
         <a href="/download/frontier" class="btn" style="border-color: #8B5CF6; color: #C4B5FD;">📋 Snapshot Frontier (.md)</a>
